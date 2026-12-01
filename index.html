@@ -511,6 +511,11 @@ footer { position: relative; z-index: 1; }
       adminDelete: function (pw, id) { admin(pw); people = people.filter(function (p) { return p.id !== id; }); return list(); },
       adminDraw: function (pw) { admin(pw); if (people.length < 3) throw new Error('You need at least 3 people signed up to draw names.'); draw = new Date().toISOString(); return list(); },
       adminResend: function (pw) { admin(pw); return list(); },
+      adminSetEmail: function (pw, id, email) {
+        admin(pw); email = String(email || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address.');
+        people.forEach(function (p) { if (p.id === id) p.email = email; }); return list();
+      },
       adminReset: function (pw) { admin(pw); draw = null; return list(); },
       adminTestText: function (pw, phone) { admin(pw); return { ok: false, message: 'Preview mode: no text was sent to ' + phone + '.' }; },
       adminSetHousemates: function (pw, id, names) {
@@ -768,6 +773,12 @@ footer { position: relative; z-index: 1; }
         again.addEventListener('click', function () { act(again, 'Sending…', 'adminResend', [null], 'Tried the failed ones again.'); });
         panel.append(el('div', 'row')); panel.lastChild.append(again);
       }
+      panel.append(confirmBtn('Resend everyone’s email and text', 'small',
+        'Send all ' + n + ' emails and texts again? Everyone keeps the same person.', 'Yes, resend all', function (b) {
+          act(b, 'Sending to everyone…', 'adminResend', ['everyone'], function (d) {
+            return 'Sent again: ' + d.people.filter(function (p) { return p.emailed; }).length + ' of ' + d.people.length + ' emails.';
+          });
+        }));
       panel.append(confirmBtn('Reset the draw', 'plain small',
         'This throws out the draw and reopens sign-ups. Emails already sent stay in inboxes.', 'Yes, reset', function (b) {
           act(b, 'Resetting…', 'adminReset', [], 'Draw reset. Sign-ups are open again.');
@@ -802,6 +813,19 @@ footer { position: relative; z-index: 1; }
         });
         houseRow.append(change); card.append(houseRow);
       }
+      /* Fix a mistyped email address. After the draw, use "Send theirs again" to send it to the new address. */
+      var mailRow = el('div', 'row');
+      var editMail = el('button', 'btn plain small', 'Change email'); editMail.type = 'button';
+      editMail.addEventListener('click', function () {
+        var input = el('input'); input.type = 'email'; input.maxLength = 120; input.value = p.email;
+        input.setAttribute('aria-label', 'New email for ' + p.name); input.style.maxWidth = '20rem';
+        var save = el('button', 'btn small', 'Save'); save.type = 'button';
+        save.addEventListener('click', function () {
+          act(save, 'Saving…', 'adminSetEmail', [p.id, input.value], 'Updated ' + p.name + '’s email' + (data.drawn ? '. Tap “Send theirs again” to send their draw there.' : '.'));
+        });
+        mailRow.textContent = ''; mailRow.append(input, save); input.focus();
+      });
+      mailRow.append(editMail); card.append(mailRow);
       if (data.drawn) {
         var re = el('button', 'btn plain small', 'Send theirs again'); re.type = 'button';
         re.addEventListener('click', function () { act(re, 'Sending…', 'adminResend', [p.id], 'Sent ' + p.name + "'s draw again."); });
