@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Private result links (?c=...) open on the Santa's List page. Done first, before the rest of this page loads.
+   Not when this page runs inside Google Apps Script, which has no list.html. */
+(function () {
+  if (/(^|\.)secretsantacentral\.com$|\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && /[?&]c=/.test(location.search)) {
+    location.replace('list.html' + location.search);
+  }
+})();
+</script>
 <base target="_top">
 <title>Secret Santa</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600&display=swap">
@@ -859,6 +868,10 @@ footer { position: relative; z-index: 1; }
     show($('lookupErr'), ''); busy(btn, true, 'Looking…');
     api('getResultByPin', pin).then(function (r) {
       busy(btn, false); $('l-pin').value = '';
+      // On the website, the draw opens on the Santa's List page (list.html), which reads it from this tab's storage.
+      if (!live) {
+        try { sessionStorage.setItem('santasList', JSON.stringify(r)); location.assign('list.html?from=code'); return; } catch (e3) { /* storage blocked: show it here instead */ }
+      }
       renderResult(r); go('result');
     }).catch(function (e2) { busy(btn, false); show($('lookupErr'), e2.message); });
   });
