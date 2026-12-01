@@ -207,14 +207,11 @@ legend { font-family: var(--hand); font-size: 1.45rem; color: var(--red); paddin
 .as-scroll .ideas li { border-bottom-color: #cfae6a; }
 .as-scroll .count { margin: 0; }
 /* The "North Pole Top Secret" wax seal pressed onto the top of the scroll. */
-.seal { display: block; width: 112px; height: 112px; margin: -6px auto 10px; transform: rotate(-8deg); filter: drop-shadow(0 3px 4px rgba(90,20,20,.45)); }
-.seal text { font-family: var(--body); font-weight: 800; fill: #ffe9a8; }
-.seal-ring { font-size: 11.5px; letter-spacing: 3px; }
-.seal-stars { font-size: 9px; letter-spacing: 6px; }
-.seal-mid { font-size: 12.5px; letter-spacing: 1px; }
+.seal { display: block; width: 160px; max-width: 46vw; margin: -14px auto 8px; }
+.seal img { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .as-scroll .seal { animation: stamp .55s cubic-bezier(.2,1.6,.4,1) both; }
-  @keyframes stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.8); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.8); } to { opacity: 1; transform: scale(1); } }
 }
 .choice { display: grid; gap: 8px; }
 .choice .q { font-weight: 600; font-size: .95rem; }
@@ -388,20 +385,7 @@ footer { position: relative; z-index: 1; }
       <p class="count" id="resultWait">Opening your draw&hellip;</p>
       <p class="msg err" id="resultErr" hidden></p>
       <div id="resultBody" hidden>
-        <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="North Pole Top Secret">
-          <defs>
-            <path id="sealTop" d="M19 60a41 41 0 0 1 82 0"/>
-            <path id="sealBottom" d="M14 60a46 46 0 0 0 92 0"/>
-          </defs>
-          <circle cx="60" cy="60" r="58" fill="#8a1f26"/>
-          <circle cx="60" cy="60" r="55" fill="#b3202a"/>
-          <circle cx="60" cy="60" r="51" fill="none" stroke="#e8c76a" stroke-width="1.5"/>
-          <circle cx="60" cy="60" r="31" fill="none" stroke="#e8c76a" stroke-width="1.5"/>
-          <text class="seal-ring"><textPath href="#sealTop" xlink:href="#sealTop" startOffset="50%" text-anchor="middle">NORTH POLE</textPath></text>
-          <text class="seal-stars"><textPath href="#sealBottom" xlink:href="#sealBottom" startOffset="50%" text-anchor="middle">&#9733; &#9733; &#9733;</textPath></text>
-          <text class="seal-mid" x="60" y="57" text-anchor="middle">TOP</text>
-          <text class="seal-mid" x="60" y="71" text-anchor="middle">SECRET</text>
-        </svg>
+        <picture class="seal"><source srcset="seal.webp" type="image/webp"><img src="seal.png" width="340" height="321" alt="North Pole Top Secret wax seal"></picture>
         <p class="list-kicker">Official North Pole business</p>
         <h2 class="list-title">Santa&rsquo;s List</h2>
         <p class="drew"><span id="resultHowdy"></span> <b id="resultName"></b></p>
