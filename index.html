@@ -569,7 +569,7 @@ footer { position: relative; z-index: 1; }
     views.forEach(function (v) { $('v-' + v).hidden = v !== name; });
     document.querySelector('.notice').classList.toggle('as-scroll', name === 'result');
     if (name === 'home') loadStatus();
-    if (name !== 'admin') { adminPw = null; $('adminBody').hidden = true; $('loginForm').hidden = false; $('a-pw').value = ''; }
+    if (name !== 'admin') { adminPw = null; forgetAdmin(); $('adminBody').hidden = true; $('loginForm').hidden = false; $('a-pw').value = ''; }
     window.scrollTo(0, 0);
   }
   document.addEventListener('click', function (e) {
@@ -665,17 +665,29 @@ footer { position: relative; z-index: 1; }
 
   /* ---- Admin ---- */
   var adminPw = null;
-  $('adminLink').addEventListener('click', function () { go('admin'); $('a-pw').focus(); });
-  $('loginForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var btn = this.querySelector('button[type=submit]'), pw = $('a-pw').value;
-    show($('loginErr'), ''); busy(btn, true);
-    api('adminList', pw).then(function (data) {
-      adminPw = pw; busy(btn, false);
+  /* The organizer stays signed in when this tab is refreshed. The password is kept only in this browser
+     tab's own storage, which the browser clears when the tab is closed or the organizer leaves the desk. */
+  function rememberAdmin(pw) { try { sessionStorage.setItem('santaDesk', pw); } catch (e) { } }
+  function forgetAdmin() { try { sessionStorage.removeItem('santaDesk'); } catch (e) { } }
+  function savedAdmin() { try { return sessionStorage.getItem('santaDesk') || ''; } catch (e) { return ''; } }
+
+  function openDesk(pw, btn) {
+    show($('loginErr'), ''); if (btn) busy(btn, true);
+    return api('adminList', pw).then(function (data) {
+      adminPw = pw; rememberAdmin(pw); if (btn) busy(btn, false);
       $('loginForm').hidden = true; $('adminBody').hidden = false;
       show($('adminNote'), ''); show($('adminErr'), '');
       render(data);
-    }).catch(function (e2) { busy(btn, false); show($('loginErr'), e2.message); });
+    }).catch(function (e2) {
+      if (btn) busy(btn, false);
+      forgetAdmin(); $('loginForm').hidden = false; $('adminBody').hidden = true;
+      show($('loginErr'), e2.message);
+    });
+  }
+  $('adminLink').addEventListener('click', function () { go('admin'); $('a-pw').focus(); });
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    openDesk($('a-pw').value, this.querySelector('button[type=submit]'));
   });
 
   function act(btn, label, fn, args, note) {
@@ -937,7 +949,14 @@ footer { position: relative; z-index: 1; }
   $('previewBar').hidden = live || remote;
   var myCode = '';
   try { myCode = new URLSearchParams(location.search).get('c') || ''; } catch (e) { myCode = ''; }
-  if (myCode) showResult(myCode); else loadStatus();
+  if (myCode) showResult(myCode);
+  else if (savedAdmin()) {
+    // Refreshed while signed in to the organizer page: reopen it straight away.
+    var pwSaved = savedAdmin();
+    go('admin'); $('loginForm').hidden = true;
+    rememberAdmin(pwSaved);   // go('admin') does not clear it, but keep it explicit
+    openDesk(pwSaved);
+  } else loadStatus();
 })();
 </script>
 </body>
