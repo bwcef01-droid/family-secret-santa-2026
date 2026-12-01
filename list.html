@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santa's List</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #12264a;
+      --sky-bottom: #0a1731;
+      --paper: #f8edd0;
+      --paper-edge: #ecd9ab;
+      --ink: #3a2c1a;
+      --ink-muted: #6b5a3e;
+      --red: #c0262d;
+      --red-deep: #8a1f26;
+      --green: #1c6646;
+      --gold: #cf9f2e;
+      --pale-gold: #ffe9a8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      min-height: 100%;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink);
+      background-color: var(--sky-bottom);
+      background-image:
+        radial-gradient(ellipse 78% 44% at 50% 0%, rgba(74, 128, 214, 0.45) 0%, rgba(18, 38, 74, 0) 72%),
+        radial-gradient(circle at 50% 35%, rgba(255, 224, 148, 0.08) 0%, rgba(10, 23, 49, 0) 60%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .candy-stripe {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      height: 9px;
+      background-color: var(--red);
+      background-image: repeating-linear-gradient(
+        135deg,
+        #c0262d 0px,
+        #c0262d 12px,
+        #ffffff 12px,
+        #ffffff 24px
+      );
+      border-bottom: 1.5px solid rgba(207, 159, 46, 0.7);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+    }
+
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff5d6;
+      box-shadow: 0 0 6px rgba(255, 233, 168, 0.8);
+      animation: twinkle ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.2;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 0.95;
+        transform: scale(1.25);
+      }
+    }
+
+    .flake {
+      position: absolute;
+      top: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, rgba(255, 255, 255, 0.72) 70%, rgba(255, 255, 255, 0) 100%);
+      animation: snowfall linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translate3d(0, -3vh, 0);
+      }
+      50% {
+        transform: translate3d(12px, 52vh, 0);
+      }
+      100% {
+        transform: translate3d(-4px, 106vh, 0);
+      }
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 688px;
+      margin: 0 auto;
+      padding: 24px 14px 44px;
+    }
+
+    .scroll-shell {
+      position: relative;
+      width: 100%;
+      animation: scrollEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes scrollEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .rod {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 30px;
+      border-radius: 15px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(82, 48, 8, 0.08) 0px,
+          rgba(82, 48, 8, 0.08) 3px,
+          transparent 3px,
+          transparent 14px
+        ),
+        linear-gradient(
+          180deg,
+          #f0d793 0%,
+          #d4a445 28%,
+          #a66f1d 68%,
+          #68410b 100%
+        );
+      box-shadow:
+        0 7px 16px rgba(3, 8, 22, 0.58),
+        inset 0 2px 3px rgba(255, 249, 218, 0.72),
+        inset 0 -4px 6px rgba(52, 30, 5, 0.55);
+    }
+
+    .rod-cap {
+      position: relative;
+      width: 22px;
+      height: 30px;
+      flex: 0 0 22px;
+      background: linear-gradient(
+        180deg,
+        #c63941 0%,
+        #8a1f26 50%,
+        #4f0c11 100%
+      );
+      box-shadow: inset 0 2px 2px rgba(255, 200, 200, 0.35);
+    }
+
+    .rod-cap-left {
+      border-radius: 15px 3px 3px 15px;
+      border-right: 3px solid #e6be62;
+    }
+
+    .rod-cap-right {
+      border-radius: 3px 15px 15px 3px;
+      border-left: 3px solid #e6be62;
+    }
+
+    .paper {
+      position: relative;
+      z-index: 2;
+      margin: -6px 10px;
+      padding: 0 28px 30px;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(ellipse 90% 30% at 50% 0%, rgba(255, 250, 232, 0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 90% 30% at 50% 100%, rgba(164, 125, 58, 0.12) 0%, transparent 75%),
+        linear-gradient(
+          90deg,
+          var(--paper-edge) 0%,
+          #f4e5c0 4%,
+          var(--paper) 9%,
+          var(--paper) 91%,
+          #f4e5c0 96%,
+          var(--paper-edge) 100%
+        );
+      box-shadow:
+        inset 0 22px 24px -14px rgba(88, 58, 20, 0.44),
+        inset 0 -22px 24px -14px rgba(88, 58, 20, 0.44),
+        0 26px 56px rgba(2, 6, 18, 0.82);
+      text-align: center;
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.05;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E");
+    }
+
+    .paper-frame {
+      position: absolute;
+      inset: 14px 12px;
+      pointer-events: none;
+      border: 1px solid rgba(207, 159, 46, 0.45);
+      box-shadow: inset 0 0 0 3px rgba(248, 237, 208, 0.5), inset 0 0 0 4px rgba(207, 159, 46, 0.25);
+    }
+
+    .corner-flourish {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      color: var(--gold);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .corner-tl { top: 10px; left: 8px; }
+    .corner-tr { top: 10px; right: 8px; transform: scaleX(-1); }
+    .corner-bl { bottom: 10px; left: 8px; transform: scaleY(-1); }
+    .corner-br { bottom: 10px; right: 8px; transform: scale(-1, -1); }
+
+    .paper-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .seal-wrap {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      padding-top: 2px;
+      margin-bottom: 8px;
+    }
+
+    .wax-seal {
+      display: block;
+      width: 160px;
+      max-width: 45vw;
+      height: auto;
+      margin-top: -12px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 12px rgba(45, 24, 10, 0.38));
+      transform-origin: center center;
+      animation: sealStamp 0.78s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+    }
+
+    @keyframes sealStamp {
+      0% {
+        opacity: 0;
+        transform: scale(1.48) rotate(-7deg);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(0.94) rotate(1.5deg);
+      }
+      82% {
+        opacity: 1;
+        transform: scale(1.03) rotate(-0.5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .caption {
+      margin: 4px 0 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .title {
+      margin: 0 0 12px;
+      font-family: 'Mountains of Christmas', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2.45rem, 7.2vw, 3.35rem);
+      line-height: 1.05;
+      color: var(--red);
+      text-shadow: 0 1px 0 rgba(255, 250, 235, 0.85);
+    }
+
+    .loading-state {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 28px 0 36px;
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 1.9rem;
+      color: var(--red);
+    }
+
+    .quill-icon {
+      width: 26px;
+      height: 26px;
+      color: var(--gold);
+      animation: quillBob 1.3s ease-in-out infinite;
+    }
+
+    @keyframes quillBob {
+      0%, 100% {
+        transform: translate(0, 0) rotate(-6deg);
+      }
+      50% {
+        transform: translate(4px, -4px) rotate(6deg);
+      }
+    }
+
+    .error-box {
+      margin: 20px auto 28px;
+      padding: 16px 18px;
+      max-width: 480px;
+      background-color: rgba(192, 38, 45, 0.1);
+      border: 1.5px solid rgba(192, 38, 45, 0.45);
+      border-radius: 8px;
+      color: var(--red-deep);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      animation: fadeRise 0.45s ease both;
+    }
+
+    .reveal-step {
+      animation: fadeRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.18s; }
+    .delay-3 { animation-delay: 0.28s; }
+    .delay-4 { animation-delay: 0.38s; }
+    .delay-5 { animation-delay: 0.48s; }
+    .delay-6 { animation-delay: 0.58s; }
+    .delay-7 { animation-delay: 0.68s; }
+
+    @keyframes fadeRise {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .intro-line {
+      margin: 0 0 8px;
+      font-size: 1.03rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .name-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 0 18px;
+    }
+
+    .name-sparkle {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      color: var(--gold);
+      animation: sparkleSpin 3.4s ease-in-out infinite;
+    }
+
+    .name-sparkle-right {
+      animation-delay: 1.4s;
+    }
+
+    @keyframes sparkleSpin {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.85) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.18) rotate(18deg);
+      }
+    }
+
+    .receiver-name {
+      margin: 0;
+      font-family: 'Mountains of Christmas', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(2.35rem, 8vw, 3.4rem);
+      line-height: 1.08;
+      color: var(--red);
+      text-shadow: 0 1px 0 rgba(255, 250, 235, 0.85);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .budget-banner {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      margin: 0 0 14px;
+      padding: 12px 16px;
+      background-color: var(--green);
+      background-image: linear-gradient(135deg, #1f704d 0%, #1c6646 55%, #165238 100%);
+      color: var(--paper);
+      border-radius: 8px;
+      border: 1px solid #134730;
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.4;
+      box-shadow:
+        inset 0 0 0 3px #1c6646,
+        inset 0 0 0 4px rgba(255, 233, 168, 0.42),
+        0 4px 10px rgba(15, 42, 29, 0.24);
+    }
+
+    .budget-banner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -65%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 245, 205, 0.16) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: bannerSheen 5.5s ease-in-out 1.2s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes bannerSheen {
+      0%, 65% {
+        left: -65%;
+      }
+      100% {
+        left: 145%;
+      }
+    }
+
+    .budget-amount {
+      display: inline-block;
+      margin-left: 6px;
+      font-family: 'Mountains of Christmas', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.48rem;
+      color: var(--pale-gold);
+      vertical-align: baseline;
+    }
+
+    .exchange-details {
+      margin: 0 0 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .divider-line {
+      flex: 1 1 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold) 25%, var(--gold) 100%);
+      opacity: 0.85;
+    }
+
+    .divider-line-right {
+      background: linear-gradient(90deg, var(--gold) 0%, var(--gold) 75%, transparent 100%);
+    }
+
+    .divider-ornament {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold);
+      flex: 0 0 auto;
+    }
+
+    .divider-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(207, 159, 46, 0.22);
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 12px;
+    }
+
+    .section-heading {
+      margin: 0 0 10px;
+      font-family: 'Mountains of Christmas', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.8rem;
+      line-height: 1.15;
+      color: var(--green);
+    }
+
+    .section-header-row .section-heading {
+      margin-bottom: 0;
+    }
+
+    .nice-stamp {
+      display: inline-block;
+      padding: 2px 9px;
+      border: 2px solid var(--red);
+      border-radius: 4px;
+      color: var(--red);
+      background-color: rgba(192, 38, 45, 0.04);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      transform: rotate(-4deg);
+      user-select: none;
+      animation: stampSlam 0.55s cubic-bezier(0.22, 1.45, 0.36, 1) 0.5s both;
+    }
+
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: scale(1.75) rotate(-13deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(0.92) rotate(-3deg);
+      }
+      100% {
+        opacity: 0.94;
+        transform: scale(1) rotate(-4deg);
+      }
+    }
+
+    .report-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.98rem;
+      line-height: 1.64;
+      color: var(--ink);
+    }
+
+    .report-list li {
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .report-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .workshop-note {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .gift-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      text-align: left;
+      border-top: 1px dashed var(--gold);
+    }
+
+    .gift-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 10px 6px;
+      border-bottom: 1px dashed var(--gold);
+      border-radius: 4px;
+      transition: background-color 0.2s ease;
+      animation: fadeRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .gift-row:hover {
+      background-color: rgba(207, 159, 46, 0.11);
+    }
+
+    .gift-idea {
+      flex: 1 1 200px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .gift-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 0 0 auto;
+    }
+
+    .store-link {
+      color: var(--red);
+      font-weight: 800;
+      font-size: 0.94rem;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .store-link:hover {
+      color: var(--red-deep);
+      transform: translateY(-1px);
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    .signoff {
+      margin: 22px 0 14px;
+      text-align: right;
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 1.7rem;
+      line-height: 1.12;
+      color: var(--red);
+    }
+
+    .signoff-swash {
+      display: block;
+      margin-left: auto;
+      margin-top: 2px;
+      width: 96px;
+      height: 12px;
+      color: var(--red);
+    }
+
+    .signoff-path {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: inkDraw 0.9s ease-out 0.95s forwards;
+    }
+
+    @keyframes inkDraw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .footer-note {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .back-home {
+      margin: 26px 0 0;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .back-home a {
+      color: rgba(248, 237, 208, 0.75);
+      text-underline-offset: 3px;
+    }
+
+    @media print {
+      .back-home { display: none; }
+    }
+
+    @media (max-width: 420px) {
+      .paper {
+        margin: -6px 8px;
+        padding: 0 18px 24px;
+      }
+      .paper-frame {
+        inset: 10px 8px;
+      }
+      .corner-flourish {
+        width: 20px;
+        height: 20px;
+      }
+      .rod-cap {
+        width: 16px;
+        flex: 0 0 16px;
+      }
+      .gift-links {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .star,
+      .flake,
+      .scroll-shell,
+      .wax-seal,
+      .quill-icon,
+      .reveal-step,
+      .name-sparkle,
+      .budget-banner::after,
+      .nice-stamp,
+      .gift-row,
+      .signoff-path {
+        animation: none !important;
+      }
+      .star,
+      .flake {
+        opacity: 0.35;
+      }
+      .reveal-step,
+      .gift-row,
+      .nice-stamp {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .nice-stamp {
+        transform: rotate(-4deg) !important;
+      }
+      .signoff-path {
+        stroke-dashoffset: 0 !important;
+      }
+    }
+
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0.25in;
+      }
+      html, body {
+        background-color: #12264a !important;
+        background-image: linear-gradient(180deg, #12264a 0%, #0a1731 100%) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .sky-layer,
+      .budget-banner::after {
+        display: none !important;
+      }
+      .scroll-shell,
+      .wax-seal,
+      .reveal-step,
+      .gift-row,
+      .nice-stamp,
+      .name-sparkle {
+        animation: none !important;
+        opacity: 1 !important;
+      }
+      .nice-stamp {
+        transform: rotate(-4deg) !important;
+      }
+      .signoff-path {
+        stroke-dashoffset: 0 !important;
+      }
+      .page-wrap {
+        padding: 8px 12px 12px;
+        max-width: 650px;
+      }
+      .rod {
+        height: 22px;
+      }
+      .rod-cap {
+        height: 22px;
+      }
+      .paper {
+        padding: 0 22px 14px;
+        box-shadow: none;
+      }
+      .wax-seal {
+        width: 96px;
+        margin-top: -8px;
+      }
+      .seal-wrap {
+        margin-bottom: 2px;
+      }
+      .caption {
+        font-size: 0.66rem;
+        margin: 2px 0;
+      }
+      .title {
+        font-size: 1.95rem;
+        margin-bottom: 4px;
+      }
+      .intro-line {
+        font-size: 0.88rem;
+        margin-bottom: 2px;
+      }
+      .name-stage {
+        margin-bottom: 8px;
+      }
+      .receiver-name {
+        font-size: 2rem;
+      }
+      .budget-banner {
+        padding: 7px 12px;
+        margin-bottom: 6px;
+        font-size: 0.88rem;
+      }
+      .budget-amount {
+        font-size: 1.15rem;
+      }
+      .exchange-details {
+        font-size: 0.8rem;
+        margin-bottom: 6px;
+      }
+      .divider {
+        margin: 9px 0;
+      }
+      .section-header-row {
+        margin-bottom: 5px;
+      }
+      .section-heading {
+        font-size: 1.3rem;
+        margin-bottom: 4px;
+      }
+      .report-list {
+        font-size: 0.82rem;
+        line-height: 1.35;
+      }
+      .report-list li {
+        margin-bottom: 2px;
+      }
+      .workshop-note {
+        font-size: 0.78rem;
+        margin-bottom: 6px;
+      }
+      .gift-row {
+        padding: 4px 2px;
+      }
+      .gift-idea,
+      .store-link {
+        font-size: 0.8rem;
+      }
+      .signoff {
+        margin: 8px 0 4px;
+        font-size: 1.25rem;
+      }
+      .footer-note {
+        font-size: 0.74rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="candy-stripe" aria-hidden="true"></div>
+  <div class="sky-layer" id="sky-layer" aria-hidden="true"></div>
+
+  <main class="page-wrap">
+    <div class="scroll-shell">
+      <div class="rod" aria-hidden="true">
+        <span class="rod-cap rod-cap-left"></span>
+        <span class="rod-cap rod-cap-right"></span>
+      </div>
+
+      <article class="paper">
+        <div class="paper-grain" aria-hidden="true"></div>
+        <div class="paper-frame" aria-hidden="true"></div>
+
+        <svg class="corner-flourish corner-tl" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M2 28 C2 12 12 2 28 2 M7 22 C7 14 14 7 22 7 M11 4 C13 7 10 11 6 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="corner-flourish corner-tr" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M2 28 C2 12 12 2 28 2 M7 22 C7 14 14 7 22 7 M11 4 C13 7 10 11 6 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="corner-flourish corner-bl" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M2 28 C2 12 12 2 28 2 M7 22 C7 14 14 7 22 7 M11 4 C13 7 10 11 6 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="corner-flourish corner-br" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M2 28 C2 12 12 2 28 2 M7 22 C7 14 14 7 22 7 M11 4 C13 7 10 11 6 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+
+        <div class="paper-content">
+          <div class="seal-wrap">
+            <img
+              id="wax-seal"
+              class="wax-seal"
+              src="seal.webp"
+              width="340" height="321"
+              alt="North Pole Top Secret wax seal"
+              onerror="if(this.src.indexOf('seal.webp')>=0){this.src='seal.png';}else{this.onerror=null;this.src=window.__WAX_SEAL_FALLBACK;}"
+            >
+          </div>
+
+          <p class="caption">OFFICIAL NORTH POLE BUSINESS</p>
+          <h1 class="title">Santa's List</h1>
+
+          <div id="loading-view" class="loading-state" aria-live="polite">
+            <svg class="quill-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20.5 3.5C15 4 9.5 8.5 7 14L4 20L10 17C15.5 14.5 20 9 20.5 3.5Z" fill="currentColor" opacity="0.85"/>
+              <path d="M4 20L12.5 11.5" stroke="#8a1f26" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Opening your draw…</span>
+          </div>
+
+          <div id="error-view" class="error-box hidden" role="alert">
+            This result link is not valid. Names may have been drawn again, so check for a newer email or text.
+          </div>
+
+          <div id="result-view" class="hidden">
+            <p class="intro-line reveal-step delay-1">
+              Secret Santa <span id="giver-name"></span>, your list has one name on it this year:
+            </p>
+
+            <div class="name-stage reveal-step delay-2">
+              <svg class="name-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7Z"/>
+              </svg>
+              <h2 class="receiver-name" id="receiver-name"></h2>
+              <svg class="name-sparkle name-sparkle-right" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7Z"/>
+              </svg>
+            </div>
+
+            <div class="budget-banner reveal-step delay-3">
+              <span>Santa's budget for <span id="budget-name"></span>:</span>
+              <span class="budget-amount" id="budget-amount"></span>
+            </div>
+
+            <p class="exchange-details hidden reveal-step delay-3" id="exchange-details"></p>
+
+            <div class="divider reveal-step delay-4" aria-hidden="true">
+              <span class="divider-line"></span>
+              <span class="divider-ornament">
+                <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
+                  <path d="M15 5C12 5 10 1 6 2C3 2.8 2 6 5 7.5C7.2 8.5 9 6.5 8 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                <span class="divider-dot"></span>
+                <svg width="16" height="10" viewBox="0 0 16 10" fill="none" style="transform:scaleX(-1)">
+                  <path d="M15 5C12 5 10 1 6 2C3 2.8 2 6 5 7.5C7.2 8.5 9 6.5 8 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="divider-line divider-line-right"></span>
+            </div>
+
+            <div class="section-header-row reveal-step delay-4">
+              <h3 class="section-heading">Santa's report</h3>
+              <span class="nice-stamp">NICE LIST</span>
+            </div>
+
+            <ul class="report-list reveal-step delay-5">
+              <li><strong id="report-name"></strong> has been very good this year. Santa checked twice.</li>
+              <li>Their favorite colors are <strong id="report-colors"></strong>.</li>
+              <li>They like <strong id="report-hobbies"></strong>.</li>
+              <li>Their favorite food is <strong id="report-food"></strong>.</li>
+              <li>Their clothing sizes are: T-shirt <strong id="report-shirt"></strong>, pants <strong id="report-pants"></strong>, shoes <strong id="report-shoes"></strong>.</li>
+            </ul>
+
+            <div class="divider reveal-step delay-5" aria-hidden="true">
+              <span class="divider-line"></span>
+              <span class="divider-ornament">
+                <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
+                  <path d="M15 5C12 5 10 1 6 2C3 2.8 2 6 5 7.5C7.2 8.5 9 6.5 8 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                <span class="divider-dot"></span>
+                <svg width="16" height="10" viewBox="0 0 16 10" fill="none" style="transform:scaleX(-1)">
+                  <path d="M15 5C12 5 10 1 6 2C3 2.8 2 6 5 7.5C7.2 8.5 9 6.5 8 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="divider-line divider-line-right"></span>
+            </div>
+
+            <h3 class="section-heading reveal-step delay-6">Gift ideas from the workshop</h3>
+            <p class="workshop-note reveal-step delay-6">
+              Chosen from <span id="workshop-name"></span>'s answers. Each link opens the store already filtered to Santa's budget.
+            </p>
+
+            <ul class="gift-list" id="gift-list"></ul>
+
+            <div class="signoff reveal-step delay-7">
+              <div>Keep it secret,</div>
+              <div>Santa</div>
+              <svg class="signoff-swash" viewBox="0 0 100 14" fill="none" aria-hidden="true">
+                <path class="signoff-path" d="M6 8C28 11 64 2 94 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <p class="footer-note reveal-step delay-7">This scroll is for your eyes only, so don't share the link.</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="rod" aria-hidden="true">
+        <span class="rod-cap rod-cap-left"></span>
+        <span class="rod-cap rod-cap-right"></span>
+      </div>
+    </div>
+    <p class="back-home"><a href="./">Back to Secret Santa</a></p>
+  </main>
+
+  <script>
+    window.__WAX_SEAL_FALLBACK = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220'%3E%3Cdefs%3E%3CradialGradient id='wax' cx='42%25' cy='34%25' r='66%25'%3E%3Cstop offset='0%25' stop-color='%23991c28'/%3E%3Cstop offset='65%25' stop-color='%236c0f19'/%3E%3Cstop offset='100%25' stop-color='%2343070e'/%3E%3C/radialGradient%3E%3ClinearGradient id='gold' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fae19c'/%3E%3Cstop offset='50%25' stop-color='%23cfa03a'/%3E%3Cstop offset='100%25' stop-color='%23966a17'/%3E%3C/linearGradient%3E%3Cpath id='topArc' d='M 40,112 A 70,70 0 1,1 180,112'/%3E%3Cpath id='botArc1' d='M 46,120 A 64,64 0 0,0 174,120'/%3E%3Cpath id='botArc2' d='M 36,120 A 74,74 0 0,0 184,120'/%3E%3C/defs%3E%3Cpath d='M110 8 C126 10 137 6 150 15 C163 24 176 22 186 35 C196 48 206 58 206 74 C206 90 214 101 210 116 C206 131 209 144 198 157 C187 170 184 184 169 191 C154 198 143 209 126 208 C109 207 97 214 82 206 C67 198 52 197 41 184 C30 171 17 162 15 145 C13 128 6 116 11 100 C16 84 13 69 24 56 C35 43 38 29 54 22 C70 15 80 7 96 9 Z' fill='url(%23wax)' stroke='%233b050c' stroke-width='2.5'/%3E%3Ccircle cx='110' cy='110' r='85' fill='none' stroke='url(%23gold)' stroke-width='3.8' stroke-dasharray='4 2.2'/%3E%3Ccircle cx='110' cy='110' r='57' fill='none' stroke='url(%23gold)' stroke-width='2'/%3E%3Cpolygon points='110,56 112.4,61.2 118,61.8 113.8,65.6 115,71 110,68.2 105,71 106.2,65.6 102,61.8 107.6,61.2' fill='url(%23gold)'/%3E%3Cpath d='M84 74 C96 74 106 82 110 72 C114 82 124 74 136 74 L136 108 C136 128 110 143 110 143 C110 143 84 128 84 108 Z' fill='%23560b14' stroke='url(%23gold)' stroke-width='2.8'/%3E%3Cpath d='M96 125 L98 112 L91 108 L96 103 L100 94 L94 92 L98 86 L94 76 L99 81 L104 74 L106 83 L112 75 L114 84 L120 79 L115 90 L125 99 L126 111 L123 125 L119 125 L120 112 L106 112 L100 125 Z' fill='url(%23gold)'/%3E%3Cpath d='M65 103 C57 97 55 109 63 115 C55 119 59 127 69 121 Z' fill='url(%23gold)'/%3E%3Cpath d='M155 103 C163 97 165 109 157 115 C165 119 161 127 151 121 Z' fill='url(%23gold)'/%3E%3Ccircle cx='71' cy='112' r='2.8' fill='%23c0262d' stroke='url(%23gold)' stroke-width='1'/%3E%3Ccircle cx='149' cy='112' r='2.8' fill='%23c0262d' stroke='url(%23gold)' stroke-width='1'/%3E%3Cg stroke='url(%23gold)' stroke-width='1.5' stroke-linecap='round'%3E%3Cline x1='126' y1='82' x2='126' y2='92'/%3E%3Cline x1='121' y1='87' x2='131' y2='87'/%3E%3Cline x1='110' y1='122' x2='110' y2='132'/%3E%3Cline x1='105' y1='127' x2='115' y2='127'/%3E%3C/g%3E%3Ctext fill='url(%23gold)' font-family='Georgia, serif' font-size='11.2' font-weight='bold' letter-spacing='1.6'%3E%3CtextPath href='%23topArc' startOffset='50%25' text-anchor='middle'%3ENORTH POLE TOP SECRET%3C/textPath%3E%3C/text%3E%3Ctext fill='url(%23gold)' font-family='Georgia, serif' font-size='7.8' font-weight='bold' letter-spacing='1.1'%3E%3CtextPath href='%23botArc1' startOffset='50%25' text-anchor='middle'%3EOFFICIALLY CLASSIFIED%3C/textPath%3E%3C/text%3E%3Ctext fill='url(%23gold)' font-family='Georgia, serif' font-size='10' font-weight='bold' letter-spacing='2.2'%3E%3CtextPath href='%23botArc2' startOffset='50%25' text-anchor='middle'%3ETOP SECRET%3C/textPath%3E%3C/text%3E%3C/svg%3E";
+
+    (function () {
+      if (window.WAX_SEAL_URL) {
+        var sealImg = document.getElementById('wax-seal');
+        if (sealImg) sealImg.src = window.WAX_SEAL_URL;
+      }
+
+      function createNightSky() {
+        var container = document.getElementById('sky-layer');
+        if (!container) return;
+
+        var starCount = 26;
+        for (var s = 0; s < starCount; s++) {
+          var star = document.createElement('span');
+          star.className = 'star';
+          var stSize = 1.5 + (s % 2) * 1.2;
+          star.style.width = stSize + 'px';
+          star.style.height = stSize + 'px';
+          star.style.left = ((s * 17.3 + 5) % 97) + '%';
+          star.style.top = ((s * 11.7 + 3) % 72) + '%';
+          star.style.animationDuration = (2.8 + (s % 5) * 0.9) + 's';
+          star.style.animationDelay = ((s * 0.7) % 3.5) + 's';
+          container.appendChild(star);
+        }
+
+        var flakeCount = 26;
+        for (var i = 0; i < flakeCount; i++) {
+          var flake = document.createElement('span');
+          flake.className = 'flake';
+          var size = 2.5 + (i % 4) * 1.1;
+          var left = (i * 4.1 + ((i * 11) % 7)) % 98;
+          var duration = 11 + (i % 10) * 1.4;
+          var delay = -1 * ((i * 2.3) % duration);
+          var opacity = 0.35 + ((i % 5) * 0.12);
+          flake.style.width = size + 'px';
+          flake.style.height = size + 'px';
+          flake.style.left = left + '%';
+          flake.style.opacity = opacity.toFixed(2);
+          flake.style.animationDuration = duration + 's';
+          flake.style.animationDelay = delay + 's';
+          container.appendChild(flake);
+        }
+      }
+
+      function safeUrl(raw) {
+        if (typeof raw !== 'string') return '#';
+        try {
+          var parsed = new URL(raw);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            return parsed.toString();
+          }
+        } catch (e) {
+          return '#';
+        }
+        return '#';
+      }
+
+      function computePriceBounds(minRaw, maxRaw) {
+        var minNum = Number(minRaw);
+        var maxNum = Number(maxRaw);
+        var hasMin = Number.isFinite(minNum) && minNum > 0;
+        var hasMax = Number.isFinite(maxNum) && maxNum > 0;
+        if (hasMin && hasMax) {
+          if (minNum === maxNum) {
+            return {
+              searchMin: Math.max(1, Math.round(maxNum * 0.75)),
+              searchMax: Math.round(maxNum),
+              label: '$' + Math.round(maxNum)
+            };
+          }
+          var low = Math.min(minNum, maxNum);
+          var high = Math.max(minNum, maxNum);
+          return {
+            searchMin: Math.round(low),
+            searchMax: Math.round(high),
+            label: '$' + Math.round(low) + ' – $' + Math.round(high)
+          };
+        }
+        var single = hasMax ? maxNum : (hasMin ? minNum : 30);
+        return {
+          searchMin: Math.max(1, Math.round(single * 0.75)),
+          searchMax: Math.round(single),
+          label: '$' + Math.round(single)
+        };
+      }
+
+      function buildStoreUrls(idea, bounds) {
+        var q = encodeURIComponent(idea);
+        return {
+          amazonUrl: 'https://www.amazon.com/s?k=' + q + '&low-price=' + bounds.searchMin + '&high-price=' + bounds.searchMax,
+          walmartUrl: 'https://www.walmart.com/search?q=' + q + '&min_price=' + bounds.searchMin + '&max_price=' + bounds.searchMax
+        };
+      }
+
+      function buildFallbackGifts(data, bounds) {
+        var ideas = [];
+        var hobbies = String(data.hobbies || data.hobbiesAndInterests || data.hobbies_interests || '').trim();
+        var food = String(data.favoriteFood || data.favorite_food || '').trim();
+        var colors = String(data.favoriteColors || data.favorite_colors || '').trim();
+        var shirt = String(data.shirtSize || data.shirt_size || '').trim();
+        var pants = String(data.pantsSize || data.pants_size || '').trim();
+        var shoes = String(data.shoeSize || data.shoe_size || '').trim();
+
+        if (hobbies) {
+          hobbies.split(/[,;&]+/).forEach(function (part) {
+            var p = part.trim();
+            if (p && ideas.length < 5) ideas.push(p + ' gift');
+          });
+        }
+        if (food) ideas.push(food + ' gourmet gift box');
+        if (colors) ideas.push(colors + ' cozy blanket or mug');
+        if (shirt) ideas.push('Graphic t-shirt size ' + shirt);
+        if (pants) ideas.push('Lounge pants size ' + pants);
+        if (shoes) ideas.push('Cozy slippers size ' + shoes);
+
+        return ideas.slice(0, 10).map(function (idea) {
+          var urls = buildStoreUrls(idea, bounds);
+          return { idea: idea, amazonUrl: urls.amazonUrl, walmartUrl: urls.walmartUrl };
+        });
+      }
+
+      function showError(message) {
+        var errorEl = document.getElementById('error-view');
+        if (message) errorEl.textContent = message;
+        document.getElementById('loading-view').classList.add('hidden');
+        document.getElementById('result-view').classList.add('hidden');
+        errorEl.classList.remove('hidden');
+      }
+
+      function renderResult(data) {
+        var giver = data.giverName || data.giver_name || '';
+        var receiver = data.receiverName || data.receiver_name || '';
+        if (!giver || !receiver) {
+          showError();
+          return;
+        }
+
+        var bounds = computePriceBounds(
+          data.budgetMin !== undefined ? data.budgetMin : (data.minBudget !== undefined ? data.minBudget : data.budget_min),
+          data.budgetMax !== undefined ? data.budgetMax : (data.maxBudget !== undefined ? data.maxBudget : data.budget_max)
+        );
+
+        document.getElementById('giver-name').textContent = giver;
+        document.getElementById('receiver-name').textContent = receiver;
+        document.getElementById('budget-name').textContent = receiver;
+        document.getElementById('budget-amount').textContent = bounds.label;
+
+        var exchangeEl = document.getElementById('exchange-details');
+        var exchangeText = String(data.exchangeDetails || data.exchange_details || '').trim();
+        if (exchangeText) {
+          exchangeEl.textContent = exchangeText;
+          exchangeEl.classList.remove('hidden');
+        } else {
+          exchangeEl.textContent = '';
+          exchangeEl.classList.add('hidden');
+        }
+
+        document.getElementById('report-name').textContent = receiver;
+        document.getElementById('report-colors').textContent = data.favoriteColors || data.favorite_colors || 'a festive surprise';
+        document.getElementById('report-hobbies').textContent = data.hobbies || data.hobbiesAndInterests || data.hobbies_interests || 'holiday cheer';
+        document.getElementById('report-food').textContent = data.favoriteFood || data.favorite_food || 'holiday treats';
+        document.getElementById('report-shirt').textContent = data.shirtSize || data.shirt_size || 'N/A';
+        document.getElementById('report-pants').textContent = data.pantsSize || data.pants_size || 'N/A';
+        document.getElementById('report-shoes').textContent = data.shoeSize || data.shoe_size || 'N/A';
+        document.getElementById('workshop-name').textContent = receiver;
+
+        var rawGifts = Array.isArray(data.gifts) ? data.gifts : (Array.isArray(data.giftIdeas) ? data.giftIdeas : []);
+        var gifts = rawGifts.length > 0 ? rawGifts.slice(0, 10) : buildFallbackGifts(data, bounds);
+
+        var listEl = document.getElementById('gift-list');
+        while (listEl.firstChild) {
+          listEl.removeChild(listEl.firstChild);
+        }
+
+        gifts.forEach(function (item, idx) {
+          if (!item || !item.idea) return;
+          var li = document.createElement('li');
+          li.className = 'gift-row';
+          li.style.animationDelay = (0.62 + idx * 0.05) + 's';
+
+          var ideaSpan = document.createElement('span');
+          ideaSpan.className = 'gift-idea';
+          ideaSpan.textContent = String(item.idea);
+
+          var linksWrap = document.createElement('span');
+          linksWrap.className = 'gift-links';
+
+          var generated = buildStoreUrls(String(item.idea), bounds);
+
+          var amazonLink = document.createElement('a');
+          amazonLink.className = 'store-link';
+          amazonLink.textContent = 'Amazon';
+          amazonLink.href = safeUrl(item.amazonUrl || generated.amazonUrl);
+          amazonLink.target = '_blank';
+          amazonLink.rel = 'noopener noreferrer';
+
+          var walmartLink = document.createElement('a');
+          walmartLink.className = 'store-link';
+          walmartLink.textContent = 'Walmart';
+          walmartLink.href = safeUrl(item.walmartUrl || generated.walmartUrl);
+          walmartLink.target = '_blank';
+          walmartLink.rel = 'noopener noreferrer';
+
+          linksWrap.appendChild(amazonLink);
+          linksWrap.appendChild(walmartLink);
+
+          li.appendChild(ideaSpan);
+          li.appendChild(linksWrap);
+          listEl.appendChild(li);
+        });
+
+        document.getElementById('loading-view').classList.add('hidden');
+        document.getElementById('error-view').classList.add('hidden');
+        document.getElementById('result-view').classList.remove('hidden');
+      }
+
+      /* ---- Where the draw comes from ----
+         The Secret Santa script (Google Apps Script) answers {fn, args} requests and returns {ok, result} or {ok:false, error}. */
+      var API_URL = 'https://script.google.com/macros/s/AKfycbzVCEyPstYdz3S3_0KIW0gUV2v6iTwIc4eogfNXnUMSkGvG5Dtmr2zAM2Su_Gt1npVn/exec';
+      var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+      // Preview stand-in: on this computer, ?c=sample shows a made-up person instead of calling the script.
+      var SAMPLE = {
+        giver: 'Ann Lee', name: 'Bob Carter', min: 30, max: 30, details: '',
+        shirt: 'XL', pants: '36x32', shoes: "men's 11", colors: 'navy, forest green',
+        food: 'beef jerky, hot sauce', hobbies: 'fishing, grilling, Xbox',
+        ideas: ['fishing tackle gift set', 'BBQ grilling tool set', 'Xbox gift card', 'beef jerky gift basket', 'navy fleece throw blanket'].map(function (q) {
+          return { label: q, url: 'https://www.amazon.com/s?k=' + encodeURIComponent(q) + '&rh=p_36%3A2200-3000',
+            walmart: 'https://www.walmart.com/search?q=' + encodeURIComponent(q) + '&min_price=22&max_price=30' };
+        })
+      };
+
+      function callScript(fn, args) {
+        return fetch(API_URL, {
+          method: 'POST', credentials: 'omit', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fn: fn, args: args })
+        }).then(function (res) {
+          return res.json().catch(function () { return null; });
+        }, function () {
+          throw new Error('Could not reach the North Pole. Check your connection and try again.');
+        }).then(function (d) {
+          if (d === null) throw new Error('The North Pole is busy right now. Please try again in a minute.');
+          if (d && d.ok && d.result) return d.result;
+          throw new Error((d && d.error) || '');
+        });
+      }
+
+      // Turns the script's result into the field names this page uses. The script's store links already
+      // carry the budget filter, so they are used as they are.
+      function fromScript(r) {
+        return {
+          giverName: r.giver, receiverName: r.name,
+          budgetMin: r.min, budgetMax: r.max, exchangeDetails: r.details,
+          favoriteColors: r.colors, hobbies: r.hobbies, favoriteFood: r.food,
+          shirtSize: r.shirt, pantsSize: r.pants, shoeSize: r.shoes,
+          gifts: (r.ideas || []).map(function (i) { return { idea: i.label, amazonUrl: i.url, walmartUrl: i.walmart }; })
+        };
+      }
+
+      function loadResult() {
+        var params = new URLSearchParams(window.location.search);
+        var code = (params.get('c') || '').trim();
+
+        // Arrived from the "See my draw" box: that page already looked the draw up by 4-digit code and left it here.
+        if (!code && params.get('from') === 'code') {
+          var saved = null;
+          try { saved = JSON.parse(sessionStorage.getItem('santasList') || 'null'); } catch (e) { saved = null; }
+          if (saved) { renderResult(fromScript(saved)); return; }
+          showError('Please enter your 4-digit code again on the Secret Santa site.');
+          return;
+        }
+        if (!code) {
+          showError();
+          return;
+        }
+        if (isLocal && code === 'sample') {
+          setTimeout(function () { renderResult(fromScript(SAMPLE)); }, 200);
+          return;
+        }
+        callScript('getResult', [code])
+          .then(function (r) { renderResult(fromScript(r)); })
+          .catch(function (e) { showError(e && e.message); });
+      }
+
+      createNightSky();
+      loadResult();
+    })();
+  </script>
+</body>
+</html>
