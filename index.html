@@ -442,12 +442,16 @@ footer { position: relative; z-index: 1; }
         <p class="msg" id="emailFromNote" hidden style="margin-bottom:14px"></p>
         <div class="panel" id="textTest" hidden style="margin-bottom:14px">
           <strong>Check text links</strong>
-          <span class="soft">Sends one test text containing a link to the number below and shows the texting service's answer. It uses one credit only if the text goes through.</span>
+          <span class="soft">Sends one test text to the number below and shows the texting service's answer. Leave the message empty for the standard test, or type your own to try a different wording or link. Each text that goes through uses one credit.</span>
+          <label for="t-message">Test message <small>optional</small>
+            <textarea id="t-message" maxlength="320" rows="2" placeholder="Secret Santa test: links are working. https://secretsantacentral.com/"></textarea></label>
           <div class="row">
             <input id="t-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="555-123-4567" aria-label="Mobile number for the test text" style="max-width:14rem">
             <button class="btn small" id="textTestBtn" type="button">Send test text</button>
+            <button class="btn plain small" id="textStatusBtn" type="button" hidden>Check delivery</button>
           </div>
           <p class="msg" id="textTestMsg" hidden></p>
+          <p class="msg" id="textStatusMsg" hidden></p>
           <strong id="textCredits" hidden></strong>
         </div>
         <div class="row"><button class="btn plain" type="button" data-go="home">Leave the desk</button></div>
@@ -517,7 +521,8 @@ footer { position: relative; z-index: 1; }
         people.forEach(function (p) { if (p.id === id) p.email = email; }); return list();
       },
       adminReset: function (pw) { admin(pw); draw = null; return list(); },
-      adminTestText: function (pw, phone) { admin(pw); return { ok: false, message: 'Preview mode: no text was sent to ' + phone + '.' }; },
+      adminTestText: function (pw, phone, msg) { admin(pw); return { ok: true, textId: 'preview', message: 'Preview mode: no text was sent to ' + phone + (msg ? ' (message: ' + msg + ')' : '') + '.' }; },
+      adminTextStatus: function (pw) { admin(pw); return { status: 'DELIVERED' }; },
       adminSetHousemates: function (pw, id, names) {
         admin(pw);
         people.forEach(function (p) { if (p.id === id) p.housemates = String(names).split(',').map(function (s) { return s.trim(); }).filter(Boolean); });
@@ -686,10 +691,29 @@ footer { position: relative; z-index: 1; }
     var btn = this, msg = $('textTestMsg');
     msg.hidden = true;
     busy(btn, true, 'Sending…');
-    api('adminTestText', adminPw, $('t-phone').value).then(function (r) {
+    show($('textStatusMsg'), ''); $('textStatusBtn').hidden = true;
+    api('adminTestText', adminPw, $('t-phone').value, $('t-message').value).then(function (r) {
       busy(btn, false);
       msg.className = 'msg ' + (r.ok ? 'ok' : 'err'); show(msg, r.message);
+      lastTestTextId = r.textId || '';
+      $('textStatusBtn').hidden = !lastTestTextId;
     }).catch(function (e) { busy(btn, false); msg.className = 'msg err'; show(msg, e.message); });
+  });
+
+  /* Looks up what the phone company did with the last test text. */
+  var lastTestTextId = '';
+  $('textStatusBtn').addEventListener('click', function () {
+    var btn = this, out = $('textStatusMsg');
+    busy(btn, true, 'Checking…');
+    api('adminTextStatus', adminPw, lastTestTextId).then(function (r) {
+      busy(btn, false);
+      var s = String(r.status || '').toUpperCase();
+      out.className = 'msg ' + (s === 'DELIVERED' ? 'ok' : s === 'FAILED' ? 'err' : '');
+      show(out, s === 'DELIVERED' ? 'Delivered: this wording and link get through.'
+        : s === 'FAILED' ? 'Refused by the phone company: this wording or link is being blocked.'
+        : s === 'SENT' || s === 'SENDING' ? 'Handed to the phone company, no delivery report yet. Check again in a minute.'
+        : 'Status unknown. Check again in a minute.');
+    }).catch(function (e) { busy(btn, false); out.className = 'msg err'; show(out, e.message); });
   });
 
   /* A button that asks "are you sure" in place before it runs. */
