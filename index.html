@@ -792,6 +792,16 @@ footer { position: relative; z-index: 1; }
       if (data.drawn) head.append(el('span', 'badge' + (p.emailed ? '' : ' bad'), p.emailed ? 'Emailed' : 'Email failed'));
       if (data.drawn && (p.texted === true || p.texted === false)) head.append(el('span', 'badge' + (p.texted ? '' : ' bad'), p.texted ? 'Texted' : 'Text failed'));
       card.append(head, el('div', 'mail', p.email + (p.phone ? ' · ' + p.phone : '')));
+      /* What the phone company reported for this person's latest text. */
+      if (data.drawn && p.phone && (p.textStatus || p.textError)) {
+        var ts = String(p.textStatus).toUpperCase(), good = ts === 'DELIVERED', bad = ts === 'FAILED' || (!ts && p.textError);
+        var words = good ? 'Text delivered to their phone.'
+          : ts === 'FAILED' ? 'Text was refused by their phone company.'
+          : ts === 'SENT' || ts === 'SENDING' ? 'Text handed to their phone company; no delivery report yet. Refresh this page in a few minutes.'
+          : p.textError ? 'Texting service refused it: ' + p.textError
+          : 'Text status unknown.';
+        card.append(el('p', 'msg ' + (good ? 'ok' : bad ? 'err' : ''), words));
+      }
       var dl = el('dl');
       [['Will not draw', (p.apart || []).length ? p.apart.join(', ') : 'Nobody set (can draw anyone)'], ['Shirt', p.shirt], ['Pants', p.pants], ['Shoes', p.shoes], ['Colors', p.colors], ['Food', p.food], ['Hobbies & Interests', p.hobbies]]
         .forEach(function (r) { dl.append(el('dt', null, r[0]), el('dd', null, r[1])); });
